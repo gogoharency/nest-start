@@ -13,6 +13,9 @@ export class Roles {
   id: number;
 
   @Column()
+  rolename: string;
+
+  @Column()
   photo: string;
 
   @ManyToMany(() => User, (user) => user.roles)

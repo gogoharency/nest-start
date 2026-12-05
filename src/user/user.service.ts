@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Like, Repository } from 'typeorm';
 import { User } from './user.entity.js';
+import { getUserDto } from './dto/get-user.dto.js';
+import { escapeLike } from '../utils/utils.js'
 
 @Injectable()
 export class UserService {
@@ -10,8 +12,36 @@ export class UserService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  findAll() {
-    return this.userRepository.find();
+  findAll(query: getUserDto) {
+    const { page, pageSize = 10, username, gender, role} = query;
+    return this.userRepository.find({
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        profile: {
+          gender: true
+        },
+        roles: {
+          rolename: true
+        }
+      },
+      relations:{profile: true, roles: true},
+      where: {
+        username: Like(`%${escapeLike(username)}%`),
+        // username,
+        profile: {
+          gender: Number(gender)
+        },
+        roles: {
+          rolename: role
+        }
+      },
+      take: pageSize,
+      skip: (page - 1) * pageSize
+    });
+
+    // return this.userRepository.createQueryBuilder("user").
     // return this.userRepository.find({ select: { id: true, username: true, password: true } });
   }
   find(username: string) {
