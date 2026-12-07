@@ -3,7 +3,7 @@ export interface getUserDto {
     pageSize?: number
     username?: string
     role?: string
-    gender?: number
+    gender?: string
     
 }
 

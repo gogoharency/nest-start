@@ -3,7 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Like, Repository } from 'typeorm';
 import { User } from './user.entity.js';
 import { getUserDto } from './dto/get-user.dto.js';
-import { escapeLike } from '../utils/utils.js'
+import { escapeLike } from '../utils/utils.js';
+import { onWhere } from '../utils/db.helper.js';
 
 @Injectable()
 export class UserService {
@@ -13,33 +14,48 @@ export class UserService {
   ) {}
 
   findAll(query: getUserDto) {
-    const { page, pageSize = 10, username, gender, role} = query;
-    return this.userRepository.find({
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        profile: {
-          gender: true
-        },
-        roles: {
-          rolename: true
-        }
-      },
-      relations:{profile: true, roles: true},
-      where: {
-        username: Like(`%${escapeLike(username)}%`),
-        // username,
-        profile: {
-          gender: Number(gender)
-        },
-        roles: {
-          rolename: role
-        }
-      },
-      take: pageSize,
-      skip: (page - 1) * pageSize
-    });
+    const { page, pageSize = 10, username, gender, role } = query;
+    console.log(query);
+    // const obj = {
+    //   // username,
+    //   profile: {
+    //     gender: gender,
+    //   },
+    //   roles: {
+    //     rolename: role,
+    //   },
+    // };
+    // const where = {
+    //   username: Like(`%${escapeLike(username)}%`),
+    //   ...onWhere(obj),
+    // };
+    // return this.userRepository.find({
+    //   select: {
+    //     id: true,
+    //     username: true,
+    //     email: true,
+    //     profile: {
+    //       gender: true,
+    //     },
+    //     roles: {
+    //       rolename: true,
+    //     },
+    //   },
+    //   relations: { profile: true, roles: true },
+    //   where: {
+    //     // username: Like(`%${escapeLike(username)}%`),
+    //     // username,
+    //     // profile: {
+    //     //   gender: Number(gender),
+    //     // },
+    //     // roles: {
+    //     //   rolename: role,
+    //     // },
+    //     ...where
+    //   },
+    //   take: pageSize,
+    //   skip: (page - 1) * pageSize,
+    // });
 
     // return this.userRepository.createQueryBuilder("user").
     // return this.userRepository.find({ select: { id: true, username: true, password: true } });
