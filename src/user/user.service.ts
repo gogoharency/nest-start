@@ -4,7 +4,7 @@ import { Like, Repository } from 'typeorm';
 import { User } from './user.entity.js';
 import { getUserDto } from './dto/get-user.dto.js';
 import { escapeLike } from '../utils/utils.js';
-import { onWhere } from '../utils/db.helper.js';
+import { onWhere, conditionUtils } from '../utils/db.helper.js';
 
 @Injectable()
 export class UserService {
@@ -56,9 +56,42 @@ export class UserService {
     //   take: pageSize,
     //   skip: (page - 1) * pageSize,
     // });
+    // createQueryBuilder
+    // return this.userRepository
+    //   .createQueryBuilder('user')
+    //   .leftJoinAndSelect('user.profile', 'profile')
+    //   .leftJoinAndSelect('user.roles', 'roles')
+    //   .where('username Like :username', {
+    //     username: `%${escapeLike(username)}%`,
+    //   })
+    //   .andWhere('profile.gender = :gender', { gender })
+    //   .andWhere('roles.rolename = :role', { role })
+    //   .take(pageSize)
+    //   .skip((page - 1) * pageSize)
+    //   .getMany()
 
-    // return this.userRepository.createQueryBuilder("user").
-    // return this.userRepository.find({ select: { id: true, username: true, password: true } });
+    const obj = {
+      // 'user.username': username,
+      'profile.gender': gender,
+      'roles.rolename': role,
+    };
+    const queryBuilder = this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.profile', 'profile')
+      .leftJoinAndSelect('user.roles', 'roles');
+    if (username) {
+      queryBuilder.where('username Like :username', {
+        username: `%${escapeLike(username)}%`,
+      });
+    }
+    const newQuery = conditionUtils(queryBuilder, obj);
+
+     return (
+      newQuery
+        // .take(pageSize)
+        // .skip((page - 1) * pageSize)
+        .getMany()
+    );
   }
   find(username: string) {
     return this.userRepository.findOne({ where: { username } });

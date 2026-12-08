@@ -16,6 +16,7 @@ import { ConfigService } from '@nestjs/config';
 
 // 1. 新增引入 TypeOrmModule
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { SnakeNamingStrategy } from './common/snake-naming.strategy.js';
 
 // 2. 引入你写好的配置文件和校验规则 (注意路径)
 import dbConfig from './config/db.config.js';
@@ -51,6 +52,8 @@ import { envSchema } from './env.validation.js';
 
         // ② 慢查询阈值（毫秒）
         maxQueryExecutionTime: 1000,
+        // name自动生成
+        namingStrategy: new SnakeNamingStrategy(),
         // 建议开启日志，方便你学习 SQL 和排查问题
         logging: ['error', 'warn', 'schema'],
       }),
