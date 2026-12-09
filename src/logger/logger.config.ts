@@ -43,6 +43,8 @@ export function buildLoggerParams(): Params {
           'req.body.password',
           'req.body.token',
           'res.headers["set-cookie"]',
+          'req.query.password',
+          'req.query.pwd',
         ],
         censor: '[REDACTED]',
       },

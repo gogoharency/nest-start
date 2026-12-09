@@ -7,7 +7,6 @@ async function bootstrap() {
   // pino
   app.useLogger(app.get(Logger));
   app.enableShutdownHooks();
-  console.log('00000');
   await app.listen(process.env.PORT ?? 3001);
 }
 await bootstrap();

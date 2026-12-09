@@ -12,7 +12,9 @@ export class TypeOrmPinoLogger implements TypeOrmLogger {
   }
 
   logQueryError(error: string | Error, query: string) {
-    this.logger.error({ err: error, query }, 'SQL work failed');
+    const code = (error as { code?: string })?.code;
+    // 堆栈由 AllExceptionsFilter 统一记录，这里只留错误码和 SQL 摘要
+    this.logger.warn({ code, query: query.slice(0, 300) }, 'SQL failed');
   }
 
   logQuerySlow(time: number, query: string) {
