@@ -24,13 +24,8 @@ export class UserController {
   }
 
   @Post()
-  async addUser(@Body() dto: any, @Req() req: AnyRecord) {
-    return this.userService.create({
-      username: 'test',
-      password: 'test',
-      email: 'test',
-      phone: 'test',
-    } as User);
+  async addUser(@Body() dto: User, @Req() req: AnyRecord) {
+    return this.userService.create(dto);
   }
 
   @Patch('/:id/:toimc')

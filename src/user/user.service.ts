@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Like, Repository } from 'typeorm';
 import { User } from './user.entity.js';
-import { getUserDto } from './dto/get-user.dto.js';
+import type { getUserDto } from './dto/get-user.dto.js';
 import { escapeLike } from '../utils/utils.js';
 import { onWhere, conditionUtils } from '../utils/db.helper.js';
 

@@ -5,6 +5,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { AppLoggerModule } from './logger/logger.module.js';
 import { HttpModule } from './common/http/http.module.js'
 import { TypeOrmPinoLogger } from './logger/typeorm-pino.logger.js';
+
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { UserModule } from './user/user.module.js';
