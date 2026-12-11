@@ -5,6 +5,7 @@ import {
 import type { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { DB_ERROR_MAP } from '../error/db-error.map.js';
+import type { ApiResponse } from '../interceptors/transform.interceptor.js';
 
 interface ResolvedError {
   status: number;
@@ -21,12 +22,12 @@ export class AllExceptionsFilter {
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
-    const req = ctx.getRequest<Request>();
+    const req = ctx.getRequest<Request & { id?: string }>();
     const res = ctx.getResponse<Response>();
     if (res.headersSent) return;
 
     const { status, message, dbCode } = this.resolve(exception);
-    const reqId = (req as any).id;
+    const reqId = req.id;
 
     // 5xx 记 error，404 记 debug，其余 4xx 记 warn
     const level = status >= 500 ? 'error' : status === 404 ? 'debug' : 'warn';
@@ -44,10 +45,11 @@ export class AllExceptionsFilter {
     );
 
     res.status(status).json({
-      statusCode: status,
+      code: status,
       message,
-      requestId: reqId,
-    });
+      data: null,
+      ...(reqId ? { requestId: reqId } : {}),
+    } satisfies ApiResponse<null>);
   }
 
   /** 把任意异常翻译成「状态码 + 安全文案」 */
