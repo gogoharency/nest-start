@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';               
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';               
 import { PinoLogger } from 'nestjs-pino';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor.js';
 import { AppLoggerModule } from './logger/logger.module.js';
 import { HttpModule } from './common/http/http.module.js'
 import { TypeOrmPinoLogger } from './logger/typeorm-pino.logger.js';
@@ -84,6 +85,10 @@ import { envSchema } from './env.validation.js';
     HttpModule
   ],
   controllers: [AppController],
-  providers: [AppService, { provide: APP_FILTER, useClass: AllExceptionsFilter }],
+  providers: [
+    AppService,
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
+  ],
 })
 export class AppModule {}
