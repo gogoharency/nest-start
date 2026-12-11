@@ -4,10 +4,10 @@ import type {
   ExecutionContext,
   NestInterceptor,
 } from '@nestjs/common';
-import { SSE_METADATA } from '@nestjs/common/internal';
 import type { Request, Response } from 'express';
 import type { Observable } from 'rxjs';
 import { map } from 'rxjs';
+import { SKIP_RESPONSE_WRAP } from '../decorators/unwrapped-sse.decorator.js';
 
 /** 统一响应结构 */
 export interface ApiResponse<T> {
@@ -28,7 +28,7 @@ export class TransformInterceptor<T>
   ): Observable<ApiResponse<T | null> | T> {
     if (
       context.getType() !== 'http' ||
-      Reflect.getMetadata(SSE_METADATA, context.getHandler()) === true
+      Reflect.getMetadata(SKIP_RESPONSE_WRAP, context.getHandler()) === true
     ) {
       return next.handle();
     }
