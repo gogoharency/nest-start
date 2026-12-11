@@ -4,7 +4,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
-import { DB_ERROR_MAP } from '../error/db-error.map.js';
+import { DB_ERROR_MAP } from './db-error.map.js';
 import type { ApiResponse } from '../interceptors/transform.interceptor.js';
 
 interface ResolvedError {
