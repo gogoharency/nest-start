@@ -23,7 +23,6 @@ export class AllExceptionsFilter {
     const ctx = host.switchToHttp();
     const req = ctx.getRequest<Request>();
     const res = ctx.getResponse<Response>();
-
     if (res.headersSent) return;
 
     const { status, message, dbCode } = this.resolve(exception);

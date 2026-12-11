@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Like, Repository } from 'typeorm';
 import { User } from './user.entity.js';
@@ -59,6 +59,7 @@ export class UserService {
     // createQueryBuilder
     // return this.userRepository
     //   .createQueryBuilder('user')
+    //   .addSelect('user.username')
     //   .leftJoinAndSelect('user.profile', 'profile')
     //   .leftJoinAndSelect('user.roles', 'roles')
     //   .where('username Like :username', {
@@ -68,7 +69,7 @@ export class UserService {
     //   .andWhere('roles.rolename = :role', { role })
     //   .take(pageSize)
     //   .skip((page - 1) * pageSize)
-    //   .getMany()
+    //   .getRawMany()
 
     const obj = {
       // 'user.username': username,
@@ -86,7 +87,7 @@ export class UserService {
     }
     const newQuery = conditionUtils(queryBuilder, obj);
 
-     return (
+    return (
       newQuery
         // .take(pageSize)
         // .skip((page - 1) * pageSize)
@@ -96,12 +97,27 @@ export class UserService {
   find(username: string) {
     return this.userRepository.findOne({ where: { username } });
   }
-  async create(user: User) {
+  async create(user: Partial<User>) {
     const userTmp = await this.userRepository.create(user);
     return this.userRepository.save(userTmp);
   }
   async update(id: number, user: Partial<User>) {
-    return this.userRepository.update(id, user);
+    // return this.userRepository.update(id, user); // 不触发勾子
+    const userTemp = await this.userRepository.findOneBy({ id: id });
+    // if (!userTemp) {
+    //   throw new NotFoundException('用户不存在');
+    // }
+    // if (user.username) {
+    //   userTemp.username = user.username;
+    // }
+
+    // return this.userRepository.update(id, userTemp);
+    if (!userTemp) {
+      throw new NotFoundException('用户不存在');
+    }
+
+    const updatedUser = this.userRepository.merge(userTemp, user);
+    return this.userRepository.save(updatedUser);
   }
   remove(id: number) {
     return this.userRepository.delete(id);

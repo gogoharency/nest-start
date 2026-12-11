@@ -7,7 +7,7 @@ import {
   Body,
   Param,
   Query,
-  Req
+  Req,
 } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { User } from './user.entity.js';
@@ -25,19 +25,19 @@ export class UserController {
 
   @Post()
   async addUser(@Body() dto: User, @Req() req: AnyRecord) {
+    console.log(dto)
     return this.userService.create(dto);
   }
 
   @Patch('/:id/:toimc')
   updateUser(
-    @Body() dto: AnyRecord,
+    @Body() dto: User,
     @Param('id') id: string,
     @Param('toimc') toimc: string,
   ): any {
     // todo 传递参数id
     // todo 异常处理
-    const user = { username: 'newname' } as User;
-    return this.userService.update(1, user);
+    return this.userService.update(Number(id), dto);
   }
 
   @Delete()
