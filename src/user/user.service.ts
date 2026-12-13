@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Like, Repository } from 'typeorm';
+import { Like, Repository, Not, IsNull } from 'typeorm';
+import type { DeepPartial } from 'typeorm';
 import { User } from './user.entity.js';
 import type { getUserDto } from './dto/get-user.dto.js';
 import { escapeLike } from '../utils/utils.js';
@@ -87,12 +92,10 @@ export class UserService {
     }
     const newQuery = conditionUtils(queryBuilder, obj);
 
-    return (
-      newQuery
-        // .take(pageSize)
-        // .skip((page - 1) * pageSize)
-        .getMany()
-    );
+    return newQuery
+      .take(pageSize)
+      .skip((page - 1) * pageSize)
+      .getMany();
   }
   find(username: string) {
     return this.userRepository.findOne({ where: { username } });
@@ -117,10 +120,32 @@ export class UserService {
     }
 
     const updatedUser = this.userRepository.merge(userTemp, user);
+    // return this.userRepository
+    //   .createQueryBuilder()
+    //   .update()
+    //   .set(updatedUser)
+    //   .where('id = :id', { id })
+    //   .execute();
     return this.userRepository.save(updatedUser);
   }
-  remove(id: number) {
-    return this.userRepository.delete(id);
+  async remove(id: number) {
+    // return this.userRepository.delete(id);
+
+    const user = await this.userRepository.findOneByOrFail({ id });
+
+    // const user = await this.userRepository.findOneOrFail({
+    //   withDeleted: true,
+    //   where: { id, deletedAt: Not(IsNull()) },
+    // });
+
+    // const user = await this.userRepository
+    //   .createQueryBuilder('user')
+    //   .withDeleted()
+    //   .where('id = :id', { id })
+    //   .andWhere('user.deleted_at IS NOT NULL')
+    //   .getOneOrFail();
+    // return this.userRepository.recover(user);
+    return this.userRepository.softRemove(user);
   }
 
   findProfile(id: number) {
@@ -143,21 +168,17 @@ export class UserService {
       },
     });
   }
-
-  // getUsers() {
-  //     return {
-  //         code: 200,
-  //         data: [],
-  //         msg: '请求用户列表成功！3',
-  //     }
-  // }
-
-  // addUser() {
-  //     return {
-  //         code: 200,
-  //         data: {},
-  //         msg: '添加用户成功！',
-  //     }
-
-  // }
+  async createaddUserAndProfile(rewardId: number, body: DeepPartial<User>) {
+    const userTem = await this.findProfile(rewardId)
+    if (userTem) {
+      // 编辑
+      const newUserTem = this.userRepository.merge(userTem, body)
+      return this.userRepository.save(newUserTem);
+    } else {
+      // 新增
+      const user = this.userRepository.create(body);
+      const { id } = await this.userRepository.save(user);
+      return { id };
+    }
+  }
 }

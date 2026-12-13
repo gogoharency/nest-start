@@ -8,6 +8,7 @@ import {
   Param,
   Query,
   Req,
+  Headers
 } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { User } from './user.entity.js';
@@ -29,6 +30,16 @@ export class UserController {
     return this.userService.create(dto);
   }
 
+  // cascade新增 修改
+  @Post('/addUserAndProfile/:id')
+  async addUserAndProfile(@Body() dto: any, @Param('id') id: string, @Req() req: AnyRecord, @Headers() headers: any) {
+    console.log(dto)
+    console.log(req)
+    console.log(headers)
+    return this.userService.createaddUserAndProfile(Number(id), dto);
+  }
+
+
   @Patch('/:id/:toimc')
   updateUser(
     @Body() dto: User,
@@ -40,10 +51,10 @@ export class UserController {
     return this.userService.update(Number(id), dto);
   }
 
-  @Delete()
+  @Delete('/:id')
   deleteUser(@Param('id') id: string): any {
     // todo 传递参数id
-    return this.userService.remove(1);
+    return this.userService.remove(Number(id));
   }
 
   @Get('/profile')

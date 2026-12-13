@@ -26,7 +26,7 @@ export class TransformInterceptor<T>
     context: ExecutionContext,
     next: CallHandler<T>,
   ): Observable<ApiResponse<T | null> | T> {
-    if (
+    if ( // SEE处理
       context.getType() !== 'http' ||
       Reflect.getMetadata(SKIP_RESPONSE_WRAP, context.getHandler()) === true
     ) {
