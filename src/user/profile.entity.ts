@@ -4,6 +4,7 @@ import {
   PrimaryGeneratedColumn,
   OneToOne,
   JoinColumn,
+  BeforeUpdate
 } from 'typeorm';
 import { User } from './user.entity.js';
 
@@ -25,5 +26,10 @@ export class Profile {
     onDelete: 'CASCADE', //当 User 被删除时，这个 Profile 也会被级联删除
   })
   @JoinColumn({ name: 'user_id' }) //关联的外键
-  user: User;
+  user: User | null;
+
+  @BeforeUpdate()
+  updateDates() {
+    console.log('BeforeUpdate');
+  }
 }

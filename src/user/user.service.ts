@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Like, Repository, Not, IsNull } from 'typeorm';
 import type { DeepPartial } from 'typeorm';
 import { User } from './user.entity.js';
+import { Profile } from './profile.entity.js';
 import type { getUserDto } from './dto/get-user.dto.js';
 import { escapeLike } from '../utils/utils.js';
 import { onWhere, conditionUtils } from '../utils/db.helper.js';
@@ -16,6 +17,8 @@ export class UserService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+     @InjectRepository(Profile)
+    private readonly profileRepository: Repository<Profile>,
   ) {}
 
   findAll(query: getUserDto) {
@@ -172,8 +175,14 @@ export class UserService {
     const userTem = await this.findProfile(rewardId)
     if (userTem) {
       // 编辑
-      const newUserTem = this.userRepository.merge(userTem, body)
-      return this.userRepository.save(newUserTem);
+      // const newUserTem = this.userRepository.merge(userTem, body)
+      // await this.userRepository.save(newUserTem);
+      // const profile = await this.profileRepository.findOneByOrFail({id: 12})
+      // profile.user = this.userRepository.create({id: 39})
+      //  await this.profileRepository.update({id: 12}, profile)
+
+      await this.profileRepository.update({id: 12}, {user: {id: 39}})
+      return
     } else {
       // 新增
       const user = this.userRepository.create(body);

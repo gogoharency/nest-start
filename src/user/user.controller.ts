@@ -8,12 +8,13 @@ import {
   Param,
   Query,
   Req,
-  Headers
+  Headers,
 } from '@nestjs/common';
+import { HttpCode, HttpStatus } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { User } from './user.entity.js';
 import * as dotenv from 'dotenv';
-import type {getUserDto} from './dto/get-user.dto.js';
+import type { getUserDto } from './dto/get-user.dto.js';
 
 @Controller('user')
 export class UserController {
@@ -26,19 +27,36 @@ export class UserController {
 
   @Post()
   async addUser(@Body() dto: User, @Req() req: AnyRecord) {
-    console.log(dto)
+    console.log(dto);
     return this.userService.create(dto);
   }
 
   // cascade新增 修改
   @Post('/addUserAndProfile/:id')
-  async addUserAndProfile(@Body() dto: any, @Param('id') id: string, @Req() req: AnyRecord, @Headers() headers: any) {
-    console.log(dto)
-    console.log(req)
-    console.log(headers)
+  @HttpCode(HttpStatus.OK) // 统一返回response code 200
+  async addUserAndProfile(
+    @Body() dto: any,
+    @Param('id') id: string,
+    @Req() req: AnyRecord,
+    @Headers() headers: any,
+  ) {
+    console.log(dto);
     return this.userService.createaddUserAndProfile(Number(id), dto);
   }
 
+  // 正确的编辑用patch
+  // @Patch('/addUserAndProfile/:id')
+  // async addUserAndProfile(
+  //   @Body() dto: any,
+  //   @Param('id') id: string,
+  //   @Req() req: AnyRecord,
+  //   @Headers() headers: any,
+  // ) {
+  //   console.log(dto);
+  //   console.log(req);
+  //   console.log(headers);
+  //   return this.userService.createaddUserAndProfile(Number(id), dto);
+  // }
 
   @Patch('/:id/:toimc')
   updateUser(
@@ -59,7 +77,7 @@ export class UserController {
 
   @Get('/profile')
   getUserProfile(@Query() id: string): any {
-    return this.userService.findProfile(2); 
+    return this.userService.findProfile(2);
   }
 
   @Get('/logs')
