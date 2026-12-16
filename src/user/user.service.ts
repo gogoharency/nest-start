@@ -67,7 +67,7 @@ export class UserService {
     // createQueryBuilder
     // return this.userRepository
     //   .createQueryBuilder('user')
-    //   .addSelect('user.username')
+    //   .select(['user.id', 'user.username'])
     //   .leftJoinAndSelect('user.profile', 'profile')
     //   .leftJoinAndSelect('user.roles', 'roles')
     //   .where('username Like :username', {
@@ -136,6 +136,7 @@ export class UserService {
 
     const user = await this.userRepository.findOneByOrFail({ id });
 
+    // 软删除恢复
     // const user = await this.userRepository.findOneOrFail({
     //   withDeleted: true,
     //   where: { id, deletedAt: Not(IsNull()) },
@@ -148,6 +149,7 @@ export class UserService {
     //   .andWhere('user.deleted_at IS NOT NULL')
     //   .getOneOrFail();
     // return this.userRepository.recover(user);
+
     return this.userRepository.softRemove(user);
   }
 
@@ -175,13 +177,14 @@ export class UserService {
     const userTem = await this.findProfile(rewardId)
     if (userTem) {
       // 编辑
-      // const newUserTem = this.userRepository.merge(userTem, body)
-      // await this.userRepository.save(newUserTem);
+      const newUserTem = this.userRepository.merge(userTem, body)
+      await this.userRepository.save(newUserTem);
+
       // const profile = await this.profileRepository.findOneByOrFail({id: 12})
       // profile.user = this.userRepository.create({id: 39})
       //  await this.profileRepository.update({id: 12}, profile)
 
-      await this.profileRepository.update({id: 12}, {user: {id: 39}})
+      // await this.profileRepository.update({id: 12}, {user: {id: 39}})
       return
     } else {
       // 新增
