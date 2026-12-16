@@ -88,7 +88,7 @@ export class UserService {
       .createQueryBuilder('user')
       .leftJoinAndSelect('user.profile', 'profile')
       .leftJoinAndSelect('user.roles', 'roles');
-    if (username) {
+    if (username) { // 因为加了escapeLike，这个判断可加可不加
       queryBuilder.where('username Like :username', {
         username: `%${escapeLike(username)}%`,
       });
