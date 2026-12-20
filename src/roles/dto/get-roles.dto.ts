@@ -1,9 +1,12 @@
-import { z } from 'zod';
+import { Transform } from 'class-transformer';
+import { IsOptional, IsString } from 'class-validator';
+import { PaginationDto } from '../../common/dto/pagination.dto.js';
 
-export const roleQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).max(2147483647).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(10),
-  rolename: z.string().trim().optional(),
-});
-
-export type RoleQuery = z.infer<typeof roleQuerySchema>;
+export class GetRolesDto extends PaginationDto {
+  @IsOptional()
+  @IsString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  rolename?: string;
+}

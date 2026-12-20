@@ -16,7 +16,7 @@
 
 ## HTTP 接口与权限
 
-- 在 Controller 入口校验 `params`、`query` 和 `body`。复杂输入优先复用 Zod schema，显式处理可选字段、边界值和类型转换。列表参数限制页大小，允许排序的字段使用白名单。
+- 在 Controller 入口校验 `params`、`query` 和 `body`。使用 class-transformer、class-validator 和全局 ValidationPipe 校验 class DTO，显式处理可选字段、边界值和类型转换。列表参数限制页大小，允许排序的字段使用白名单。
 - 写入时显式映射允许更新的字段。响应使用 DTO 或显式字段映射，禁止直接返回可能含密码、密钥或内部字段的 Entity。
 - 受保护路由使用项目的认证与授权机制。用户身份取自已验证的请求上下文。查询、更新或删除私有记录时，在数据访问条件中一并限制资源归属。
 - 沿用现有 HTTP 状态码和全局异常响应结构 `statusCode`、`message`、`requestId`。可预期错误返回有业务含义的状态码。未知异常交给全局异常过滤器处理，5xx 响应禁止暴露堆栈、SQL 或内部错误详情。

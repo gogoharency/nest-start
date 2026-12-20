@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';               
+import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';               
 import { PinoLogger } from 'nestjs-pino';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor.js';
@@ -14,7 +14,7 @@ import { RolesModule } from './roles/roles.module.js';
 import { LogsModule } from './logs/logs.module.js'
 // 1. 引入 ConfigModule
 import { ConfigModule } from '@nestjs/config';
-import { ConfigService } from '@nestjs/config';
+import { ValidationPipe } from '@nestjs/common';
 
 // 1. 新增引入 TypeOrmModule
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -23,7 +23,7 @@ import { SnakeNamingStrategy } from './common/snake-naming.strategy.js';
 // 2. 引入你写好的配置文件和校验规则 (注意路径)
 import dbConfig from './config/db.config.js';
 import jwtConfig from './config/jwt.config.js';
-import { envSchema } from './env.validation.js';
+import { validateEnv } from './env.validation.js';
 
 @Module({
   imports: [
@@ -32,7 +32,7 @@ import { envSchema } from './env.validation.js';
       isGlobal: true, // 设为全局，这样 UserModule 等其他模块就不用再 import 了
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`, // 自动读取根目录下的 .env.development
       load: [dbConfig, jwtConfig], // 加载你拆分好的配置
-      validate: (config) => envSchema.parse(config), // 使用 Zod 进行启动校验
+      validate: validateEnv,
     }),
     // 2. 新增 TypeORM 异步配置
     TypeOrmModule.forRootAsync({
@@ -87,6 +87,15 @@ import { envSchema } from './env.validation.js';
   controllers: [AppController],
   providers: [
     AppService,
+    {
+      provide: APP_PIPE,
+      useValue: new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transformOptions: { enableImplicitConversion: false },
+      }),
+    },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
   ],

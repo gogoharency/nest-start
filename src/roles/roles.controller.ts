@@ -1,19 +1,14 @@
-import { BadRequestException, Controller, Get, Query, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import { Controller, Get, Header, Query } from '@nestjs/common';
 import { RolesService } from './roles.service.js';
-import { roleQuerySchema } from './dto/get-roles.dto.js';
+import { GetRolesDto } from './dto/get-roles.dto.js';
 
 @Controller('roles')
 export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 
   @Get()
-  async getRoles(@Query() query: unknown, @Res({ passthrough: true }) res: Response) {
-    const parsed = roleQuerySchema.safeParse(query);
-    if (!parsed.success) throw new BadRequestException('Invalid role query');
-
-    const [rows, total] = await this.rolesService.findAll(parsed.data);
-    res.setHeader('X-Total-Count', total);
-    return rows;
+  @Header('Cache-Control', 'private, no-store')
+  getRoles(@Query() query: GetRolesDto) {
+    return this.rolesService.findAll(query);
   }
 }

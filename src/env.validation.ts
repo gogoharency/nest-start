@@ -1,16 +1,56 @@
-import { z } from 'zod';
+import 'reflect-metadata';
+import { plainToInstance, Type } from 'class-transformer';
+import {
+  IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Length,
+  Max, Min, MinLength, validateSync,
+} from 'class-validator';
 
-export const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  // z.coerce.number() 会自动把字符串 "3001" 转成数字 3001
-  PORT: z.coerce.number().default(3001), 
-  
-  DB_HOST: z.string().min(1, '数据库主机地址不能为空'),
-  DB_PORT: z.coerce.number().default(3306),
-  DB_USER: z.string(),
-  DB_PASS: z.string().min(6, '数据库密码必须大于6位'),
-  // 如果是可选的，一定要把 optional() 放在最后
-  DB_NAME: z.string().min(1, '长度不能小于1').max(16, '长度不能大于16').optional(),
-  
-  JWT_SECRET: z.string().min(16, 'JWT密钥太短不安全'),
-});
+class EnvironmentVariables {
+  @IsIn(['development', 'production', 'test'])
+  NODE_ENV = 'development';
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  PORT = 3001;
+
+  @IsString()
+  @IsNotEmpty()
+  DB_HOST: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  DB_PORT = 3306;
+
+  @IsString()
+  @IsNotEmpty()
+  DB_USER: string;
+
+  @IsString()
+  @MinLength(6)
+  DB_PASS: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(1, 16)
+  DB_NAME?: string;
+
+  @IsString()
+  @MinLength(16)
+  JWT_SECRET: string;
+}
+
+export function validateEnv(config: Record<string, unknown>) {
+  const env = plainToInstance(EnvironmentVariables, config);
+  const errors = validateSync(env, {
+    whitelist: true,
+    validationError: { target: false, value: false },
+  });
+  if (errors.length) {
+    throw new Error('环境变量校验失败：' + errors.map(({ property }) => property).join(', '));
+  }
+  return env;
+}

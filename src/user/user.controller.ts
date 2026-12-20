@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { HttpCode, HttpStatus } from '@nestjs/common';
 import { UserService } from './user.service.js';
-import { User } from './user.entity.js';
+import type { User } from './user.entity.js';
 import * as dotenv from 'dotenv';
 import type { getUserDto } from './dto/get-user.dto.js';
 

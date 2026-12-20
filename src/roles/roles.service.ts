@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Like, Repository } from 'typeorm';
 import { Roles } from './roles.entity.js';
-import type { RoleQuery } from './dto/get-roles.dto.js';
+import type { GetRolesDto } from './dto/get-roles.dto.js';
 
 import { escapeLike } from '../utils/utils.js';
 
@@ -13,17 +13,24 @@ export class RolesService {
     private readonly rolesRepository: Repository<Roles>,
   ) {}
 
-  findAll(query: RoleQuery) {
-    const { page = 1, pageSize = 10, rolename } = query;
-    return this.rolesRepository.findAndCount({
+  async findAll({ page, pageSize, rolename }: GetRolesDto) {
+    const options = {
       select: { id: true, rolename: true, photo: true },
-      order: { id: "ASC" },
+      order: { id: 'ASC' as const },
       where: {
         rolename: Like(`%${escapeLike(rolename)}%`),
       },
       take: pageSize,
+    };
+    const [rows, total] = await this.rolesRepository.findAndCount({
+      ...options,
       skip: (page - 1) * pageSize,
     });
+    const current = Math.min(page, Math.max(1, Math.ceil(total / pageSize)));
+    // 删除记录或访问旧链接时，回退到最后一个有效页。
+    const items = current === page || total === 0
+      ? rows
+      : await this.rolesRepository.find({ ...options, skip: (current - 1) * pageSize });
+    return { rows: items, total, page: current, pageSize };
   }
 }
-
