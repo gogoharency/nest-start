@@ -26,17 +26,22 @@ export class TransformInterceptor<T>
     context: ExecutionContext,
     next: CallHandler<T>,
   ): Observable<ApiResponse<T | null> | T> {
-    if ( // SEE处理
-      context.getType() !== 'http' ||
-      Reflect.getMetadata(SKIP_RESPONSE_WRAP, context.getHandler()) === true
-    ) {
+    if (context.getType() !== 'http') {
       return next.handle();
     }
 
     const ctx = context.switchToHttp();
-    const { id: requestId } = ctx.getRequest<Request & { id?: string }>();
     const res = ctx.getResponse<Response>();
+    // 允许接口通过 @Header 显式指定缓存策略。
+    if (!res.headersSent && !res.hasHeader('Cache-Control')) {
+      res.setHeader('Cache-Control', 'no-store');
+    }
 
+    if (Reflect.getMetadata(SKIP_RESPONSE_WRAP, context.getHandler()) === true) {
+      return next.handle();
+    }
+
+    const { id: requestId } = ctx.getRequest<Request & { id?: string }>();
     return next.handle().pipe(
       map((data): ApiResponse<T | null> | T => {
         const statusCode = res.statusCode;

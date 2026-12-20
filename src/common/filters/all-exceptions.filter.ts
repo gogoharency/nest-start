@@ -44,6 +44,8 @@ export class AllExceptionsFilter {
       'request failed',
     );
 
+    // 即使正常响应允许缓存，也不缓存错误响应。
+    res.setHeader('Cache-Control', 'no-store');
     res.status(status).json({
       code: status,
       message,
