@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Like, Repository } from 'typeorm';
+import { In, Like, Repository } from 'typeorm';
+import type { EntityManager } from 'typeorm';
 import { Roles } from './roles.entity.js';
 import type { GetRolesDto } from './dto/get-roles.dto.js';
 
@@ -12,6 +13,17 @@ export class RolesService {
     @InjectRepository(Roles)
     private readonly rolesRepository: Repository<Roles>,
   ) {}
+
+  getOptions() {
+    return this.rolesRepository.find({
+      select: { id: true, rolename: true },
+      order: { id: 'ASC' },
+    });
+  }
+
+  async allExist(ids: number[], manager: EntityManager) {
+    return await manager.countBy(Roles, { id: In(ids) }) === ids.length;
+  }
 
   async findAll({ page, pageSize, rolename }: GetRolesDto) {
     const options = {

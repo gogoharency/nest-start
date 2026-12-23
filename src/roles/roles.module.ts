@@ -7,6 +7,7 @@ import { RolesController } from './roles.controller.js';
 @Module({
   imports: [TypeOrmModule.forFeature([Roles])],
   providers: [RolesService],
+  exports: [RolesService],
   controllers: [RolesController],
 })
 export class RolesModule {}

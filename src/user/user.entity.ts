@@ -6,9 +6,6 @@ import {
   OneToMany,
   ManyToMany,
   OneToOne,
-  AfterLoad,
-  BeforeUpdate,
-  BeforeInsert,
   BeforeSoftRemove,
   BeforeRecover
 } from 'typeorm';
@@ -24,14 +21,14 @@ export class User {
   @Column({ unique: true })
   username: string;
 
-  @Column({ select: false })
-  password: string;
+  @Column({ type: 'varchar', nullable: true, select: false })
+  password: string | null;
 
-  @Column({ unique: true })
-  email: string;
+  @Column({ type: 'varchar', nullable: true, unique: true })
+  email: string | null;
 
-  @Column()
-  phone: string;
+  @Column({ type: 'varchar', nullable: true })
+  phone: string | null;
 
   @DeleteDateColumn()
   deletedAt: Date | null;
@@ -44,21 +41,6 @@ export class User {
 
   @ManyToMany(() => Roles, (roles) => roles.users)
   roles: Roles[];
-
-  @AfterLoad()
-  updateCounters() {
-    console.log('AfterLoad', this.username);
-  }
-
-  @BeforeInsert()
-  insertDates() {
-    console.log('BeforeInsert', this.username);
-  }
-
-  @BeforeUpdate()
-  updateDates() {
-    console.log('BeforeUpdate', this.username);
-  }
 
   @BeforeSoftRemove()
   beforeSoftRemove() {

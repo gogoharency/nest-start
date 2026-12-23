@@ -10,6 +10,7 @@ import { TypeOrmPinoLogger } from './logger/typeorm-pino.logger.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { UserModule } from './user/user.module.js';
+import { DictModule } from './dict/dict.module.js';
 import { RolesModule } from './roles/roles.module.js';
 import { LogsModule } from './logs/logs.module.js'
 // 1. 引入 ConfigModule
@@ -79,6 +80,7 @@ import { validateEnv } from './env.validation.js';
     //   }),
     // }),
     UserModule,
+    DictModule,
     RolesModule,
     LogsModule,
     AppLoggerModule,
